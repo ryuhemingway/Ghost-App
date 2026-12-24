@@ -31,22 +31,13 @@
       href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="%23000000"/><path d="M16 49V28c0-11 7-18 16-18s16 7 16 18v21l-5-4-5 4-6-4-6 4-5-4-5 4Z" fill="%23ffffff"/><circle cx="26" cy="29" r="3" fill="%23000000"/><circle cx="38" cy="29" r="3" fill="%23000000"/></svg>'
     />
     <style>
-      html,
-      body {
-        background: #000;
-      }
-      html[data-theme="light"],
-      html[data-theme="light"] body {
-        background: #faf8f5;
-      }
+      html, body { background: #000; }
+      html[data-theme="light"], html[data-theme="light"] body { background: #f5f5f7; }
     </style>
     <script>
       /* A saved theme has to be applied before first paint or someone who
-         chose light gets a black flash on every load. Inline, synchronous,
-         and ahead of the stylesheet on purpose. The default stays dark
-         rather than following prefers-color-scheme: every product shot and
-         video on this page is dark macOS chrome, so light is a choice to
-         opt into, not one to hand out on a system setting. */
+         chose light gets a black flash on every load. The default stays dark:
+         every product shot on this page is dark macOS chrome. */
       (function () {
         try {
           var saved = localStorage.getItem("ghost-theme");
@@ -59,586 +50,358 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@100..700&family=Geist+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@200..600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=4.3.2" />
+    <link rel="stylesheet" href="styles.css?v=4.6.1-notch" />
   </head>
   <body>
-    <div class="page-wrap">
-      <header class="nav" id="nav">
-        <a
-          class="nav-brand"
-          href="#top"
-          aria-label="Ghost home"
-          data-cursor="pointer"
-        >
-          <svg
-            class="nav-ghost"
-            width="22"
-            height="22"
-            viewBox="0 0 64 64"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path
-              d="M16 49V28c0-11 7-18 16-18s16 7 16 18v21l-5-4-5 4-6-4-6 4-5-4-5 4Z"
-              fill="currentColor"
-            />
-            <circle cx="26" cy="29" r="3" fill="var(--bg)" />
-            <circle cx="38" cy="29" r="3" fill="var(--bg)" />
+    <a class="skip" href="#main">Skip to content</a>
+
+    <!-- The page's nav is a Mac menu bar, and the notch sits in it. -->
+    <header class="menubar" id="nav">
+      <div class="menubar-side">
+        <a class="mb-app" href="#top" aria-label="Ghost home">
+          <svg width="15" height="15" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M16 49V28c0-11 7-18 16-18s16 7 16 18v21l-5-4-5 4-6-4-6 4-5-4-5 4Z" fill="currentColor" />
+            <circle cx="26" cy="29" r="3.4" fill="var(--menubar-solid)" />
+            <circle cx="38" cy="29" r="3.4" fill="var(--menubar-solid)" />
           </svg>
-          <span>Ghost</span>
+          <b>Ghost</b>
         </a>
-        <nav class="nav-links" aria-label="Primary">
-          <a href="#features" data-cursor="pointer">Features</a>
-          <a href="#privacy" data-cursor="pointer">Privacy</a>
-          <a href="#faq" data-cursor="pointer">FAQ</a>
+        <nav class="mb-menus" aria-label="Primary">
+          <a href="#features">Features</a>
+          <a href="#privacy">Privacy</a>
+          <a href="#faq">FAQ</a>
         </nav>
-        <div class="nav-actions">
-          <button
-            class="theme-toggle"
-            id="theme-toggle"
-            aria-label="Toggle theme"
-            data-cursor="pointer"
-          >
-            <svg
-              class="icon-sun"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <circle cx="12" cy="12" r="4" />
-              <path
-                d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
-              />
-            </svg>
-            <svg
-              class="icon-moon"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-            </svg>
-          </button>
-          <a
-            class="nav-icon-link"
-            href="https://github.com/ryuhemingway/Ghost-App"
-            target="_blank"
-            rel="noopener"
-            aria-label="Ghost on GitHub"
-            data-cursor="pointer"
-          >
-            <svg
-              width="17"
-              height="17"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <path
-                d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.2 2.8.1 3.1.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3"
-              />
-            </svg>
-          </a>
-          <a
-            class="nav-cta"
-            href="https://integratedagentics.com/ghost/Ghost-latest.zip"
-            data-cursor="pointer"
-          >
-            Download
-          </a>
+      </div>
+
+      <button
+        class="notch"
+        id="notch"
+        type="button"
+        aria-controls="ghost-panel"
+        aria-expanded="false"
+        aria-label="Ghost. Opens and closes the demo panel. Option Space does the same."
+      ></button>
+
+      <div class="menubar-side menubar-side--right">
+        <button class="mb-icon" id="theme-toggle" type="button" aria-label="Switch to light theme">
+          <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>
+          <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
+        </button>
+        <a class="mb-icon mb-github" href="https://github.com/ryuhemingway/Ghost-App" target="_blank" rel="noopener" aria-label="Ghost on GitHub">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.2 2.8.1 3.1.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3" /></svg>
+        </a>
+        <a class="mb-download" href="https://integratedagentics.com/ghost/Ghost-latest.zip">Download</a>
+        <span class="mb-clock" id="clock" aria-hidden="true"></span>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- HERO: the panel hangs from the notch above -->
+      <section class="hero" id="top">
+        <div class="panel-slot">
+          <div class="panel" id="ghost-panel" data-open="false">
+            <div class="panel-tabs" aria-hidden="true">
+              <span class="on"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z" /></svg></span>
+              <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-5-6-5M12 19h8" /></svg></span>
+              <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="2" /><rect x="3" y="14" width="18" height="6" rx="2" /></svg></span>
+            </div>
+            <div class="transcript" id="transcript" aria-live="polite"></div>
+            <div class="composer" aria-hidden="true">
+              <svg class="composer-ghost" width="20" height="20" viewBox="0 0 64 64"><path d="M16 49V28c0-11 7-18 16-18s16 7 16 18v21l-5-4-5 4-6-4-6 4-5-4-5 4Z" fill="currentColor" /><circle cx="26" cy="29" r="3.4" fill="#0b0b0d" /><circle cx="38" cy="29" r="3.4" fill="#0b0b0d" /></svg>
+              <span class="composer-text"><span id="typed"></span><i class="caret"></i><span class="composer-ph" id="placeholder">Ask Ghost anything</span></span>
+              <span class="composer-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 01-7.8-7.8l8.6-8.6a3.7 3.7 0 015.2 5.2l-8.6 8.6a1.8 1.8 0 01-2.6-2.6l7.9-7.9" /></svg></span>
+              <span class="composer-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0014 0M12 18v3" /></svg></span>
+              <span class="composer-send" id="send"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6" /></svg></span>
+            </div>
+          </div>
         </div>
-      </header>
 
-      <main id="top">
-        <!-- HERO -->
-        <section class="hero" id="hero">
-          <div class="hero-content">
-            <div class="hero-copy">
-            <div class="hero-badge reveal">
-              <span class="pulse-dot"></span>
-              <span class="mono-label"
-                >Ghost 4.6.1 · macOS 14+ · Apple silicon</span
-              >
-            </div>
-            <h1 class="hero-title reveal">
-              An AI that lives in <em>your notch.</em>
-            </h1>
-            <p class="hero-lede reveal">
-              Press Option+Space in any app and Ghost drops out of the notch.
-              Ask it something and it answers on the model you choose. Ask it to
-              do something and it does: it writes the file, books the meeting,
-              texts your friend or checks on your coding agents.
-            </p>
-            <div class="hero-actions reveal">
-              <span class="halo-wrap halo-wrap--lg">
-                <a
-                  class="btn btn-primary"
-                  href="https://integratedagentics.com/ghost/Ghost-latest.zip"
-                  data-cursor="pointer"
-                >
-                  Download for macOS
-                </a>
-              </span>
-              <a class="btn btn-ghost" href="#ad" data-cursor="pointer">
-                Watch the demo
-              </a>
-            </div>
-            </div>
+        <div class="try" role="group" aria-label="Try Ghost">
+          <span class="try-label">Try it</span>
+          <button type="button" data-scene="lunch">Book lunch</button>
+          <button type="button" data-scene="pdf">Make a PDF</button>
+          <button type="button" data-scene="lease">Ask your lease</button>
+          <button type="button" data-scene="text">Text mom</button>
+        </div>
 
-            <figure class="device device--hero reveal">
-              <div class="device-lid">
-                <img
-                  class="device-screen"
-                  src="media/hero-noir-answer.jpg"
-                  alt="Ghost answering &quot;What does a snow leopard look like?&quot; from the top-center notch in the Noir theme, with the photograph inline in the answer"
-                  width="1600"
-                  height="1034"
-                  loading="eager"
-                  decoding="async"
-                />
-              </div>
-              <div class="device-base" aria-hidden="true"></div>
-            </figure>
+        <div class="hero-copy">
+          <h1>An AI that lives <span class="tone">in your notch.</span></h1>
+          <p class="lede">
+            Press Option+Space in any app and Ghost drops out of the notch. Ask it
+            something and it answers on the model you choose. Ask it to do
+            something and it does: it writes the file, books the meeting, texts
+            your friend or checks on your coding agents.
+          </p>
+          <div class="actions">
+            <a class="btn" href="https://integratedagentics.com/ghost/Ghost-latest.zip">Download for macOS</a>
+            <a class="link" href="#ad">Watch the 30 second demo</a>
           </div>
-        </section>
+          <p class="fineprint">
+            Ghost 4.9.1 for Apple silicon Macs on macOS 14 or later.
+            <span class="hover-only">Press <kbd>⌥</kbd> <kbd>Space</kbd> anywhere on this page to open the panel.</span>
+          </p>
+        </div>
+      </section>
 
-        <!-- AD -->
-        <section class="showcase" id="ad">
-          <div class="showcase-inner reveal">
-            <span class="eyebrow">Ghost in 30 seconds</span>
-            <h2 class="showcase-title">Watch it <em>work.</em></h2>
-            <p class="showcase-lede">
-              One keystroke, then Ghost builds a web page, makes a PDF and takes
-              it back, books lunch, sets a reminder, answers from your own files
-              and runs your coding agents.
-            </p>
-            <figure class="showcase-figure">
-              <video
-                class="showcase-video"
-                src="media/demo-ad-30s.mp4"
-                poster="media/poster-demo-ad-30s-open.jpg"
-                controls
-                playsinline
-                preload="none"
-                width="1920"
-                height="1080"
-                aria-label="A 30-second overview of Ghost: summoning it with Option-Space, building a document, adding a calendar event and a reminder, answering from local files, running claude in the Terminal, and the Agents tab with a subagent"
-              ></video>
-              <figcaption class="showcase-caption">
-                30 seconds, with sound.
-              </figcaption>
-            </figure>
-          </div>
-        </section>
-
-        <!-- FEATURES -->
-        <section class="chapter" id="features">
-          <div class="chapter-head reveal">
-            <span class="chapter-num">01</span>
-            <span class="eyebrow">What it does</span>
-            <h2>Ask it.<br /><em>It does the work.</em></h2>
-            <p class="chapter-lede">
-              All of this happens in the same bar under your notch, inside the
-              apps and files you already use.
-            </p>
-          </div>
-
-          <div class="feature-rows">
-            <article class="feature-row feature-row--wide reveal">
-              <div class="feature-copy">
-                <span class="eyebrow">Any model</span>
-                <h3>Use any model, including the plan you already pay for</h3>
-                <p>
-                  Run Ghost on your Claude Code, Codex or Antigravity plan, on an
-                  API key for Claude, Gemini, DeepSeek or any OpenAI-compatible
-                  server, or on a model in LM Studio or Ollama that never leaves
-                  your Mac. You switch between them from one menu.
-                </p>
-              </div>
-              <figure class="feature-shot">
-                <img
-                  src="media/screen-providers.jpg"
-                  alt="Ghost's model menu open under the notch: eight providers from LM Studio and Ollama to any OpenAI-compatible server, the Claude Code, Codex and Antigravity subscriptions, and the Claude models on your plan"
-                  width="2400"
-                  height="1351"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </figure>
-            </article>
-
-            <article class="feature-row reveal">
-              <div class="feature-copy">
-                <span class="eyebrow">Documents and files</span>
-                <h3>It makes the file, and it can take it back</h3>
-                <p>
-                  Ask for a PDF, a Word document, a slide deck, a spreadsheet or a
-                  web page and Ghost saves it where you ask, such as your
-                  Desktop. Every file Ghost makes,
-                  moves or edits gets an Undo button, and by default it asks
-                  before it changes anything.
-                </p>
-              </div>
-              <figure class="feature-shot">
-                <video
-                  src="media/demo-undo.mp4"
-                  poster="media/poster-demo-undo.jpg"
-                  controls
-                  muted
-                  loop
-                  playsinline
-                  preload="none"
-                  width="1920"
-                  height="1080"
-                  aria-label="Ghost creating a PDF on the Desktop and undoing it from the action card"
-                ></video>
-              </figure>
-            </article>
-
-            <article class="feature-row feature-row--flip reveal">
-              <div class="feature-copy">
-                <span class="eyebrow">Your day</span>
-                <h3>Plans, reminders and texts in plain words</h3>
-                <p>
-                  Type &ldquo;lunch with Sam Friday at 1pm&rdquo; and the event
-                  goes into whichever calendar you name, Google calendars
-                  included. Reminders and notes work the same way with Undo, and
-                  &ldquo;text mom: running late&rdquo; finds the right contact and
-                  asks before it sends.
-                </p>
-              </div>
-              <figure class="feature-shot">
-                <img
-                  src="media/feature-calendar-reminders.jpg"
-                  alt="Ghost under the notch after two requests, showing an Event Created card for lunch with Sam on Friday at 1:00 PM and a Reminder Set card to book a table, each with an Undo button"
-                  width="2400"
-                  height="1241"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </figure>
-            </article>
-
-            <article class="feature-row feature-row--wide reveal">
-              <div class="feature-copy">
-                <span class="eyebrow">Your documents</span>
-                <h3>Answers from your own files, with the page they came from</h3>
-                <p>
-                  Point Ghost at a folder and it builds a search index on your
-                  Mac. Each answer names the file and page it used, and one click
-                  opens it. Tell it &ldquo;when I ask about my classes, read
-                  timetable.xlsx&rdquo; and it reads that file every time.
-                </p>
-              </div>
-              <figure class="feature-shot">
-                <img
-                  src="media/feature-files-answer.jpg"
-                  alt="A column of documents feeding a local index on the Mac, and Ghost answering &quot;What does my lease say about pets?&quot; with a reference to Lease-2026.pdf page 4 and an Open button"
-                  width="2400"
-                  height="795"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </figure>
-            </article>
-
-            <article class="feature-row reveal">
-              <div class="feature-copy">
-                <span class="eyebrow">Your screen</span>
-                <h3>Show it what you are looking at</h3>
-                <p>
-                  Paste a screenshot with <code>⌘V</code>, or capture the whole
-                  screen with one button, and ask about it. Drag over any part of
-                  the screen and Ghost reads the text off it in about a tenth of a
-                  second, on your Mac.
-                </p>
-              </div>
-              <figure class="feature-shot">
-                <img
-                  src="media/screen-ocr.jpg"
-                  alt="Ghost showing the text read out of a selected screen region in VS Code: seven OCR lines at 100% average confidence, with the temporary capture deleted"
-                  width="1600"
-                  height="1040"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </figure>
-            </article>
-
-            <article class="feature-row feature-row--flip reveal">
-              <div class="feature-copy">
-                <span class="eyebrow">Coding agents</span>
-                <h3>Every coding agent on your Mac, in one list</h3>
-                <p>
-                  Claude Code, Codex, opencode and DeepSeek Harness sessions from
-                  any terminal show up in the Agents tab, and when one needs
-                  permission it asks you from the notch. You can chat with Claude,
-                  Codex or opencode right there, give Claude a subagent on another
-                  model, and see what each task cost and which files it changed.
-                </p>
-              </div>
-              <figure class="feature-shot">
-                <img
-                  src="media/screen-agents.jpg"
-                  alt="Ghost's Agents tab with Claude plan and token usage across the top, and a Claude chat in a project folder explaining forecast.py and suggesting a one-line fix"
-                  width="2090"
-                  height="1380"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </figure>
-            </article>
-          </div>
-
-          <div class="more-head reveal">
-            <span class="eyebrow">And a lot more</span>
-          </div>
-          <div class="summon-grid feature-extras" data-reveal-stagger>
-            <article class="summon-card reveal">
-              <div class="summon-key"><kbd>⌥</kbd><kbd>Space</kbd></div>
-              <h3>Opens over any app</h3>
-              <p>
-                Ghost hangs from the notch, or floats near the bottom of the
-                screen if you prefer. On a monitor without a notch, it draws one.
-              </p>
-            </article>
-
-            <article class="summon-card reveal">
-              <div class="summon-key"><kbd>⌘</kbd><kbd>3</kbd></div>
-              <h3>A real terminal</h3>
-              <p>
-                claude, opencode, vim and ssh run inside Ghost as they would
-                anywhere else, and the notch shows when an agent is working and
-                when it is done.
-              </p>
-            </article>
-
-            <article class="summon-card reveal">
-              <h3>Catch up</h3>
-              <p>
-                What came due, what arrived unread and what is coming in the next
-                two days, gathered from Calendar, Reminders, Mail and Messages on
-                your Mac. Add a short news briefing on up to three topics.
-              </p>
-            </article>
-
-            <article class="summon-card reveal">
-              <h3>Countdowns</h3>
-              <p>
-                Days until the trip, the exam or the launch, taken from Calendar
-                and Reminders, plus any you add yourself.
-              </p>
-            </article>
-
-            <article class="summon-card reveal">
-              <h3>Focus timer</h3>
-              <p>
-                A pomodoro that runs in the notch and keeps a log of what you
-                studied and for how long.
-              </p>
-            </article>
-
-            <article class="summon-card reveal">
-              <h3>It remembers</h3>
-              <p>
-                Say &ldquo;remember that my flight is Tuesday&rdquo; and Ghost
-                keeps it in mind for every question after that.
-              </p>
-            </article>
-
-            <article class="summon-card reveal">
-              <h3>Instant answers</h3>
-              <p>
-                Maths, unit conversions, dates and time zones come back at once,
-                offline, without asking a model.
-              </p>
-            </article>
-
-            <article class="summon-card reveal">
-              <h3>Your Mac, by asking</h3>
-              <p>
-                Check battery health, quit an app, change the brightness, run a
-                Shortcut or get a full system report.
-              </p>
-            </article>
-
-            <article class="summon-card reveal">
-              <h3>From your phone</h3>
-              <p>
-                Turn on the web console and use Ghost's chat and terminal from
-                your phone's browser. It only answers on your own network.
-              </p>
-            </article>
-          </div>
-        </section>
-
-        <!-- PRIVACY -->
-        <section class="chapter" id="privacy">
-          <div class="chapter-head reveal">
-            <span class="chapter-num">02</span>
-            <span class="eyebrow">Privacy</span>
-            <h2>Private<br /><em>by default.</em></h2>
-            <p class="chapter-lede">
-              Ghost can reach a lot of your Mac, so you decide how much. Your API
-              keys stay in the macOS Keychain, and every release is notarized by
-              Apple.
-            </p>
-          </div>
-
-          <div class="summon-grid" data-reveal-stagger>
-            <article class="summon-card reveal">
-              <h3>Everything starts off</h3>
-              <p>
-                Web, files, Mac automation, Messages, screen capture and the
-                terminal are six separate switches, and each stays off until you
-                turn it on.
-              </p>
-            </article>
-
-            <article class="summon-card reveal">
-              <h3>Personal data stays on your Mac</h3>
-              <p>
-                Messages, Notes, Mail and Contacts are only ever read by a model
-                running on your Mac. Ghost refuses to pass them to a cloud one.
-              </p>
-            </article>
-
-            <article class="summon-card reveal">
-              <h3>Rules it cannot talk its way past</h3>
-              <p>
-                Write a boundary once, such as a folder Ghost must never touch,
-                and it is checked before every action. The action log shows what
-                Ghost tried, what you allowed and what it refused.
-              </p>
-            </article>
-          </div>
-        </section>
-
-        <!-- WHAT'S NEW -->
-        <section class="whats-new-strip" id="whats-new">
-          <a
-            class="whats-new-link reveal"
-            href="https://github.com/ryuhemingway/Ghost-App/releases"
-            target="_blank"
-            rel="noopener"
-            data-cursor="pointer"
-          >
-            <span class="pulse-dot"></span>
-            <span class="mono-label">New in 4.6.1</span>
-            <span class="whats-new-text">
-              Screenshots reach local vision models like Qwen 3.6, every local answer
-              shows its speed and how much context it used, and follow up questions
-              reuse what the model already read. The Agents tab adds Antigravity, and
-              Settings opens fast.
-            </span>
-            <span class="whats-new-more">Read the release notes</span>
-          </a>
-        </section>
-
-        <!-- FAQ -->
-        <section class="faq" id="faq">
-          <div class="section-head reveal">
-            <span class="eyebrow">FAQ</span>
-            <h2>Frequently asked <em>questions</em></h2>
-          </div>
-          <div class="faq-list" id="faq-list"></div>
-        </section>
-
-        <!-- CTA -->
-        <section class="cta-band reveal">
-          <span class="eyebrow">Get Ghost</span>
-          <h2>Press Option+Space.<br /><em>Ghost does the rest.</em></h2>
+      <!-- AD -->
+      <section class="block" id="ad">
+        <div class="block-head">
+          <h2>Watch it work.</h2>
           <p>
-            A native Mac app, notarized by Apple. It stays out of the Dock and
-            out of your way until you call it.
-          </p>
-          <div class="hero-actions">
-            <span class="halo-wrap halo-wrap--lg">
-              <a
-                class="btn btn-primary"
-                href="https://integratedagentics.com/ghost/Ghost-latest.zip"
-                data-cursor="pointer"
-              >
-                Download for macOS
-              </a>
-            </span>
-          </div>
-          <div class="cta-meta">
-            <a
-              class="cta-repo"
-              href="https://github.com/ryuhemingway/Ghost-App"
-              target="_blank"
-              rel="noopener"
-              data-cursor="pointer"
-            >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <path
-                  d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.6.2 2.8.1 3.1.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3"
-                />
-              </svg>
-              <span class="mono-label">ryuhemingway/Ghost-App</span>
-            </a>
-            <span class="mono-label"
-              >Free for a day, then a one-time purchase · macOS 14+ · Apple silicon</span
-            >
-          </div>
-        </section>
-      </main>
-
-      <footer class="footer">
-        <div class="footer-inner">
-          <a
-            class="footer-brand"
-            href="https://github.com/ryuhemingway/Ghost-App"
-            target="_blank"
-            rel="noopener"
-            data-cursor="pointer"
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 64 64"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M16 49V28c0-11 7-18 16-18s16 7 16 18v21l-5-4-5 4-6-4-6 4-5-4-5 4Z"
-                fill="currentColor"
-              />
-              <circle cx="26" cy="29" r="3" fill="var(--bg)" />
-              <circle cx="38" cy="29" r="3" fill="var(--bg)" />
-            </svg>
-            <span>Ghost</span>
-          </a>
-          <p class="footer-note">Quiet software for a loud machine.</p>
-          <p class="footer-copy">
-            © <span id="year"></span> Ghost. All rights reserved.
+            One keystroke, then Ghost builds a web page, makes a PDF and takes it
+            back, books lunch, sets a reminder, answers from your own files and
+            runs your coding agents.
           </p>
         </div>
-      </footer>
-    </div>
+        <figure class="film">
+          <video
+            src="media/demo-ad-30s.mp4"
+            poster="media/poster-demo-ad-30s-open.jpg"
+            controls
+            playsinline
+            preload="none"
+            width="1920"
+            height="1080"
+            aria-label="A 30-second overview of Ghost: summoning it with Option-Space, building a document, adding a calendar event and a reminder, answering from local files, running claude in the Terminal, and the Agents tab with a subagent"
+          ></video>
+          <figcaption>30 seconds, with sound.</figcaption>
+        </figure>
+      </section>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-    <script src="script.js?v=4.0.2"></script>
+      <!-- FEATURES -->
+      <section class="block" id="features">
+        <div class="block-head">
+          <h2>Ask it. It does the work.</h2>
+          <p>
+            All of this happens in the same bar under your notch, inside the apps
+            and files you already use.
+          </p>
+        </div>
+
+        <div class="features">
+          <article class="feature">
+            <div class="feature-copy">
+              <h3>Use any model, including the plan you already pay for</h3>
+              <p>
+                Run Ghost on your Claude Code, Codex or Antigravity plan, on an
+                API key for Claude, Gemini, DeepSeek or any OpenAI-compatible
+                server, or on a model in LM Studio or Ollama that never leaves
+                your Mac. You switch between them from one menu.
+              </p>
+            </div>
+            <figure class="shot">
+              <img src="media/screen-providers.jpg" alt="Ghost's model menu open under the notch: eight providers from LM Studio and Ollama to any OpenAI-compatible server, the Claude Code, Codex and Antigravity subscriptions, and the Claude models on your plan" width="2400" height="1351" loading="lazy" decoding="async" />
+            </figure>
+          </article>
+
+          <article class="feature">
+            <div class="feature-copy">
+              <h3>It makes the file, and it can take it back</h3>
+              <p>
+                Ask for a PDF, a Word document, a slide deck, a spreadsheet or a
+                web page and Ghost saves it where you ask, such as your Desktop.
+                Every file Ghost makes, moves or edits gets an Undo button, and
+                by default it asks before it changes anything.
+              </p>
+            </div>
+            <figure class="shot">
+              <video src="media/demo-undo.mp4" poster="media/poster-demo-undo.jpg" controls muted loop playsinline preload="none" width="1920" height="1080" aria-label="Ghost creating a PDF on the Desktop and undoing it from the action card"></video>
+            </figure>
+          </article>
+
+          <article class="feature">
+            <div class="feature-copy">
+              <h3>Plans, reminders and texts in plain words</h3>
+              <p>
+                Type &ldquo;lunch with Sam Friday at 1pm&rdquo; and the event goes
+                into whichever calendar you name, Google calendars included.
+                Reminders and notes work the same way with Undo, and &ldquo;text
+                mom: running late&rdquo; finds the right contact and asks before
+                it sends.
+              </p>
+            </div>
+            <figure class="shot">
+              <img src="media/feature-calendar-reminders.jpg" alt="Ghost under the notch after two requests, showing an Event Created card for lunch with Sam on Friday at 1:00 PM and a Reminder Set card to book a table, each with an Undo button" width="2400" height="1241" loading="lazy" decoding="async" />
+            </figure>
+          </article>
+
+          <article class="feature">
+            <div class="feature-copy">
+              <h3>Answers from your own files, with the page they came from</h3>
+              <p>
+                Point Ghost at a folder and it builds a search index on your Mac.
+                Each answer names the file and page it used, and one click opens
+                it. Tell it &ldquo;when I ask about my classes, read
+                timetable.xlsx&rdquo; and it reads that file every time.
+              </p>
+            </div>
+            <figure class="shot">
+              <img src="media/feature-files-answer.jpg" alt="A column of documents feeding a local index on the Mac, and Ghost answering &quot;What does my lease say about pets?&quot; with a reference to Lease-2026.pdf page 4 and an Open button" width="2400" height="795" loading="lazy" decoding="async" />
+            </figure>
+          </article>
+
+          <article class="feature">
+            <div class="feature-copy">
+              <h3>Show it what you are looking at</h3>
+              <p>
+                Paste a screenshot with <kbd>⌘</kbd> <kbd>V</kbd>, or capture the
+                whole screen with one button, and ask about it. Drag over any
+                part of the screen and Ghost reads the text off it in about a
+                tenth of a second, on your Mac.
+              </p>
+            </div>
+            <figure class="shot">
+              <img src="media/screen-ocr.jpg" alt="Ghost showing the text read out of a selected screen region in VS Code: seven OCR lines at 100% average confidence, with the temporary capture deleted" width="1600" height="1040" loading="lazy" decoding="async" />
+            </figure>
+          </article>
+
+          <article class="feature">
+            <div class="feature-copy">
+              <h3>Every coding agent on your Mac, in one list</h3>
+              <p>
+                Claude Code, Codex, opencode and DeepSeek Harness sessions from
+                any terminal show up in the Agents tab, and when one needs
+                permission it asks you from the notch. You can chat with Claude,
+                Codex or opencode right there, give Claude a subagent on another
+                model, and see what each task cost and which files it changed.
+              </p>
+            </div>
+            <figure class="shot">
+              <img src="media/screen-agents.jpg" alt="Ghost's Agents tab with Claude plan and token usage across the top, and a Claude chat in a project folder explaining forecast.py and suggesting a one-line fix" width="2090" height="1380" loading="lazy" decoding="async" />
+            </figure>
+          </article>
+        </div>
+
+        <h3 class="list-title">And a lot more</h3>
+        <ul class="facts">
+          <li>
+            <h4><kbd>⌥</kbd> <kbd>Space</kbd> opens it over any app</h4>
+            <p>Ghost hangs from the notch, or floats near the bottom of the screen if you prefer. On a monitor without a notch, it draws one.</p>
+          </li>
+          <li>
+            <h4><kbd>⌘</kbd> <kbd>3</kbd> opens a real terminal</h4>
+            <p>claude, opencode, vim and ssh run inside Ghost as they would anywhere else, and the notch shows when an agent is working and when it is done.</p>
+          </li>
+          <li>
+            <h4>Catch up</h4>
+            <p>What came due, what arrived unread and what is coming in the next two days, gathered from Calendar, Reminders, Mail and Messages on your Mac. Add a short news briefing on up to three topics.</p>
+          </li>
+          <li>
+            <h4>Countdowns</h4>
+            <p>Days until the trip, the exam or the launch, taken from Calendar and Reminders, plus any you add yourself.</p>
+          </li>
+          <li>
+            <h4>Focus timer</h4>
+            <p>A pomodoro that runs in the notch and keeps a log of what you studied and for how long.</p>
+          </li>
+          <li>
+            <h4>It remembers</h4>
+            <p>Say &ldquo;remember that my flight is Tuesday&rdquo; and Ghost keeps it in mind for every question after that.</p>
+          </li>
+          <li>
+            <h4>Instant answers</h4>
+            <p>Maths, unit conversions, dates and time zones come back at once, offline, without asking a model.</p>
+          </li>
+          <li>
+            <h4>Your Mac, by asking</h4>
+            <p>Check battery health, quit an app, change the brightness, run a Shortcut or get a full system report.</p>
+          </li>
+          <li>
+            <h4>From your phone</h4>
+            <p>Turn on the web console and use Ghost's chat and terminal from your phone's browser. It only answers on your own network.</p>
+          </li>
+        </ul>
+      </section>
+
+      <!-- PRIVACY -->
+      <section class="block" id="privacy">
+        <div class="block-head">
+          <h2>Private by default.</h2>
+          <p>
+            Ghost can reach a lot of your Mac, so you decide how much. Your API
+            keys stay in the macOS Keychain, and every release is notarized by
+            Apple.
+          </p>
+        </div>
+        <ul class="facts facts--lead">
+          <li>
+            <h3>Everything starts off</h3>
+            <p>Web, files, Mac automation, Messages, screen capture and the terminal are six separate switches, and each stays off until you turn it on.</p>
+          </li>
+          <li>
+            <h3>Personal data stays on your Mac</h3>
+            <p>Messages, Notes, Mail and Contacts are only ever read by a model running on your Mac. Ghost refuses to pass them to a cloud one.</p>
+          </li>
+          <li>
+            <h3>Rules it cannot talk its way past</h3>
+            <p>Write a boundary once, such as a folder Ghost must never touch, and it is checked before every action. The action log shows what Ghost tried, what you allowed and what it refused.</p>
+          </li>
+        </ul>
+      </section>
+
+      <!-- WHAT'S NEW: per release, update this line and the hero fineprint -->
+      <section class="block block--tight" id="whats-new">
+        <p class="news">
+          <span class="news-version"><i class="live-dot"></i>New in 4.9</span>
+          <span class="news-text">Every model can now read PDFs, Word, PowerPoint, Pages, Numbers, Excel, RTF and EPUB files, scanned PDFs included. Claude, Gemini and GPT see a whole attached PDF, charts and all. Qwen 4 runs well in LM Studio, with a thinking level you choose and the context size it really has.</span>
+          <a href="https://github.com/ryuhemingway/Ghost-App/releases" target="_blank" rel="noopener">Read the release notes</a>
+        </p>
+      </section>
+
+      <!-- FAQ -->
+      <section class="block" id="faq">
+        <div class="block-head">
+          <h2>Questions</h2>
+        </div>
+        <div class="faq">
+          <details name="faq">
+            <summary>What do I need to run Ghost?</summary>
+            <p>A Mac with Apple silicon (M1 or later) running macOS 14 Sonoma or newer. There is no Intel version. You also need a model: a Claude Code, Codex or Antigravity plan, an API key from a provider, or LM Studio or Ollama running on your Mac.</p>
+          </details>
+          <details name="faq">
+            <summary>Which models does it work with?</summary>
+            <p>With an API key: Claude, Gemini, DeepSeek, OpenCode Go, OpenCode Zen and any OpenAI-compatible server. On your own Mac: anything you run in LM Studio or Ollama. Ghost can also run on the Claude Code, Codex and Antigravity command line tools, which use the plan you already pay for.</p>
+          </details>
+          <details name="faq">
+            <summary>Does my data leave my Mac?</summary>
+            <p>Only on the route you pick. With a local model, no cloud AI sees your prompts. Messages, Notes, Mail and Contacts are only ever read by a local model, whichever route you use, and every capability starts switched off.</p>
+          </details>
+          <details name="faq">
+            <summary>Can I undo what Ghost does?</summary>
+            <p>Yes, for anything that can be reversed. Files, documents, notes, reminders and calendar events come with an Undo button, and by default Ghost asks before it changes anything. A sent message cannot be unsent, so Ghost asks before sending one.</p>
+          </details>
+          <details name="faq">
+            <summary>Is Ghost open source?</summary>
+            <p>No. Ghost is a one-time purchase and its source code is private. The GitHub repository has the documentation, the release notes and the security policy.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <section class="closer">
+        <div class="keys" aria-hidden="true">
+          <span class="key key--opt"><span class="key-sym">⌥</span><span class="key-word">option</span></span>
+          <span class="key key--space"></span>
+        </div>
+        <h2>Press Option+Space. Ghost does the rest.</h2>
+        <p>
+          A native Mac app, notarized by Apple. It stays out of the Dock and out
+          of your way until you call it.
+        </p>
+        <a class="btn" href="https://integratedagentics.com/ghost/Ghost-latest.zip">Download for macOS</a>
+        <p class="fineprint">Free for a day, then a one-time purchase. Needs an Apple silicon Mac on macOS 14 or later.</p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>&copy; <span id="year">2026</span> Ghost. All rights reserved.</span>
+      <span>Quiet software for a loud machine.</span>
+      <a href="https://github.com/ryuhemingway/Ghost-App" target="_blank" rel="noopener">GitHub</a>
+    </footer>
+
+    <script src="script.js?v=4.6.1-notch"></script>
   </body>
 </html>

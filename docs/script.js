@@ -1,318 +1,272 @@
-/* ============================================
-   GHOST · Website interactions
-   GSAP reveals · FAQ · theme · copy-to-clipboard
-   ============================================ */
+/* Ghost site. One moving part: the panel that drops out of the notch and runs
+   a request. Everything else is static HTML and CSS. The finished state of
+   every request is what a reduced-motion reader sees, with no typing. */
 
-/* GSAP comes off a CDN, and a blocked or slow cdnjs used to take the whole
-   file down with it: the FAQ is rendered by this script, so one failed
-   request left an empty section on the page. Everything animated is now
-   behind this flag, and everything structural runs either way. */
-const hasGSAP = typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined";
-if (hasGSAP) gsap.registerPlugin(ScrollTrigger);
-
-/* ---------------- MOTION PREFERENCE ---------------- */
-/* Everything scroll-linked below is opt-in on this flag. The CSS block at
-   the bottom of styles.css already rescues .reveal and kills transitions,
-   but GSAP never consults a stylesheet, and a scrubbed tween would happily
-   hold an element at scaleY(0) for someone who asked for no motion. So the
-   resting state in CSS is always the finished one, and JS only ever
-   animates *towards* it. */
-const reduceMotion = window.matchMedia(
-  "(prefers-reduced-motion: reduce)",
-).matches;
-const animate = hasGSAP && !reduceMotion;
-
-/* ---------------- FAQ DATA ---------------- */
-const faqs = [
-  {
-    q: "What do I need to run Ghost?",
-    a: "A Mac with Apple silicon (M1 or later) running macOS 14 Sonoma or newer. There is no Intel version. You also need a model: a Claude Code, Codex or Antigravity plan, an API key from a provider, or LM Studio or Ollama running on your Mac.",
-  },
-  {
-    q: "Which models does it work with?",
-    a: "With an API key: Claude, Gemini, DeepSeek, OpenCode Go, OpenCode Zen and any OpenAI-compatible server. On your own Mac: anything you run in LM Studio or Ollama. Ghost can also run on the Claude Code, Codex and Antigravity command line tools, which use the plan you already pay for.",
-  },
-  {
-    q: "Does my data leave my Mac?",
-    a: "Only on the route you pick. With a local model, no cloud AI sees your prompts. Messages, Notes, Mail and Contacts are only ever read by a local model, whichever route you use, and every capability starts switched off.",
-  },
-  {
-    q: "Can I undo what Ghost does?",
-    a: "Yes, for anything that can be reversed. Files, documents, notes, reminders and calendar events come with an Undo button, and by default Ghost asks before it changes anything. A sent message cannot be unsent, so Ghost asks before sending one.",
-  },
-  {
-    q: "Is Ghost open source?",
-    a: "No. Ghost is a one-time purchase and its source code is private. The GitHub repository has the documentation, the release notes and the security policy.",
-  },
-];
-
-/* ---------------- RENDER FAQ ---------------- */
-const faqList = document.getElementById("faq-list");
-faqs.forEach((faq) => {
-  const item = document.createElement("div");
-  item.className = "faq-item reveal";
-  item.innerHTML = `
-    <button class="faq-question" data-cursor="pointer" aria-expanded="false">
-      <span>${faq.q}</span>
-      <span class="faq-icon" aria-hidden="true">+</span>
-    </button>
-    <div class="faq-answer"><div class="faq-answer-inner">${faq.a}</div></div>
-  `;
-  const question = item.querySelector(".faq-question");
-  const answer = item.querySelector(".faq-answer");
-  question.addEventListener("click", () => {
-    const isOpen = item.classList.contains("is-open");
-    document.querySelectorAll(".faq-item").forEach((f) => {
-      f.classList.remove("is-open");
-      f.querySelector(".faq-answer").style.maxHeight = "0";
-      f.querySelector(".faq-question").setAttribute("aria-expanded", "false");
-    });
-    if (!isOpen) {
-      item.classList.add("is-open");
-      answer.style.maxHeight = answer.scrollHeight + "px";
-      question.setAttribute("aria-expanded", "true");
-    }
-  });
-  faqList.appendChild(item);
-});
-
-/* max-height is a pixel measurement taken at one width, so an answer left
-   open through a rotate or a window resize reflows taller than the number we
-   stored and the last lines get clipped. Same bug the release rail already
-   guards against. */
-window.addEventListener("resize", () => {
-  const open = faqList.querySelector(".faq-item.is-open .faq-answer");
-  if (open) open.style.maxHeight = open.scrollHeight + "px";
-});
-
-/* ---------------- THEME TOGGLE ---------------- */
-/* The initial theme is resolved by the inline boot script in <head>, before
-   first paint. This only has to handle the click, and remember it: the
-   toggle used to be forgotten on reload, so choosing light was a decision
-   you had to make again on every page load. */
-const themeToggle = document.getElementById("theme-toggle");
-const syncThemeToggle = () => {
-  const isLight = document.documentElement.dataset.theme === "light";
-  themeToggle.setAttribute("aria-pressed", String(isLight));
-  themeToggle.setAttribute(
-    "aria-label",
-    isLight ? "Switch to dark theme" : "Switch to light theme",
-  );
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", isLight ? "#faf8f5" : "#000000");
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (s) => document.querySelector(s);
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const el = (html) => {
+  const t = document.createElement("template");
+  t.innerHTML = html.trim();
+  return t.content.firstElementChild;
 };
-syncThemeToggle();
-themeToggle.addEventListener("click", () => {
-  const next =
-    document.documentElement.dataset.theme === "light" ? "dark" : "light";
-  document.documentElement.dataset.theme = next;
-  try {
-    localStorage.setItem("ghost-theme", next);
-  } catch (e) {}
-  syncThemeToggle();
-  if (animate) {
-    gsap.fromTo(
-      "body",
-      { opacity: 0.8 },
-      { opacity: 1, duration: 0.3, ease: "power2.out" },
-    );
+
+/* ---------------- Request scenes ----------------
+   Strings match the app's own cards (see Ghost Ad/ad.html). Static, so
+   innerHTML is safe here. */
+
+const svg = (d, w = 18) =>
+  `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICON = {
+  check: `<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4"><path d="M5 12l5 5 9-10"/></svg>`,
+  done: svg('<path d="M5 12l5 5 9-10"/>', 14),
+  undo: svg('<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/>', 14),
+  cal: svg('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+  pdf: svg('<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/>'),
+  doc: svg('<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h6M9 17h4"/>'),
+  msg: svg('<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/>'),
+};
+
+function nextFriday() {
+  const d = new Date();
+  d.setDate(d.getDate() + ((5 - d.getDay() + 7) % 7 || 7));
+  return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+}
+
+function card({ icon, tint, title, ok = true, sub, buttons = "" }) {
+  return `<div class="card">
+    <span class="card-ico" style="background:${tint}22;color:${tint}">${icon}</span>
+    <div class="card-meta">
+      <div class="card-title"><span>${title}</span>${ok ? `<span class="card-ok">${ICON.check}</span>` : ""}</div>
+      <div class="card-sub">${sub}</div>
+    </div>
+    ${buttons ? `<div class="card-btns">${buttons}</div>` : ""}
+  </div>`;
+}
+const undoBtn = `<button class="card-btn" type="button" data-act="undo">${ICON.undo}Undo</button>`;
+
+const scenes = {
+  lunch: {
+    prompt: "Lunch with Sam on Friday at 1pm",
+    route: "Claude Code",
+    card: () =>
+      card({ icon: ICON.cal, tint: "#ff6b61", title: "Event Created", sub: `Lunch with Sam · ${nextFriday()} · 1:00 PM`, buttons: undoBtn }),
+  },
+  pdf: {
+    prompt: "Create a PDF on my desktop with a random poem",
+    route: "Claude Code",
+    answer: "Created <b>Random Poem.pdf</b> on your Desktop with an original poem titled “Drift.”",
+    card: () =>
+      card({ icon: ICON.pdf, tint: "#66b8ff", title: "PDF Created", sub: "~/Desktop/Random Poem.pdf", buttons: undoBtn }),
+  },
+  lease: {
+    prompt: "What does my lease say about pets?",
+    route: "LM Studio on this Mac",
+    answer: "Cats are allowed with a $300 deposit. Dogs need the landlord’s written approval first.",
+    card: () =>
+      card({ icon: ICON.doc, tint: "#b9a6ff", title: "Lease-2026.pdf", ok: false, sub: "Page 4, from your Documents folder" }),
+  },
+  text: {
+    prompt: "Text mom: running late",
+    route: "On this Mac",
+    card: () =>
+      card({
+        icon: ICON.msg,
+        tint: "#34c759",
+        title: "Send to Mom?",
+        ok: false,
+        sub: "“Running late”",
+        buttons: `<button class="card-btn" type="button" data-act="cancel">Don’t send</button><button class="card-btn card-btn--primary" type="button" data-act="send">Send</button>`,
+      }),
+  },
+};
+
+const status = (working, route) =>
+  `<div class="t-status${working ? " is-working" : ""}"><span class="dot"><i></i></span><b>${working ? "Writing the answer" : "Ready"}</b><span>${route}</span></div>`;
+
+/* ---------------- Panel ---------------- */
+
+const panel = $("#ghost-panel");
+const notch = $("#notch");
+const transcript = $("#transcript");
+const composer = $(".composer");
+const typed = $("#typed");
+const placeholder = $("#placeholder");
+const send = $("#send");
+const chips = document.querySelectorAll("[data-scene]");
+const isOpen = () => panel.dataset.open === "true";
+const heroOutOfView = () => window.scrollY > 120;
+let runId = 0;
+let current = null;
+let closedWhileFloating = false;
+
+function setOpen(open, floating = false) {
+  if (open) panel.classList.toggle("is-floating", floating);
+  else closedWhileFloating = panel.classList.contains("is-floating");
+  panel.dataset.open = String(open);
+  notch.setAttribute("aria-expanded", String(open));
+  if (!open && reduceMotion) panel.classList.remove("is-floating");
+}
+panel.addEventListener("transitionend", (e) => {
+  if (e.propertyName === "clip-path" && !isOpen()) panel.classList.remove("is-floating");
+});
+
+function resetComposer() {
+  typed.textContent = "";
+  placeholder.hidden = false;
+  composer.classList.remove("is-typing");
+  send.classList.remove("on");
+}
+
+async function play(key) {
+  const id = ++runId;
+  const live = () => id === runId;
+  const s = scenes[key];
+  current = key;
+  chips.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.scene === key)));
+
+  const wasOpen = isOpen();
+  if (!wasOpen) setOpen(true, heroOutOfView());
+  transcript.replaceChildren();
+  resetComposer();
+
+  if (reduceMotion) {
+    transcript.append(el(`<p class="t-prompt">${s.prompt}</p>`), el(status(false, s.route)));
+    if (s.answer) transcript.append(el(`<p class="t-answer">${s.answer}</p>`));
+    transcript.append(el(s.card()));
+    return;
+  }
+
+  if (!wasOpen) await wait(420);
+  placeholder.hidden = true;
+  composer.classList.add("is-typing");
+  for (const ch of s.prompt) {
+    if (!live()) return;
+    typed.textContent += ch;
+    await wait(24 + Math.random() * 28);
+  }
+  send.classList.add("on");
+  await wait(280);
+  if (!live()) return;
+
+  resetComposer();
+  const working = el(status(true, s.route));
+  transcript.append(el(`<p class="t-prompt arrive">${s.prompt}</p>`), working);
+  await wait(950);
+  if (!live()) return;
+
+  working.replaceWith(el(status(false, s.route)));
+  if (s.answer) {
+    transcript.append(el(`<p class="t-answer arrive">${s.answer}</p>`));
+    await wait(280);
+    if (!live()) return;
+  }
+  const c = el(s.card());
+  c.classList.add("arrive");
+  transcript.append(c);
+}
+
+/* Card buttons do what they say, inside the demo */
+transcript.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act]");
+  if (!b) return;
+  const c = b.closest(".card");
+  const title = c.querySelector(".card-title");
+  if (b.dataset.act === "undo") {
+    c.classList.add("is-undone");
+    b.disabled = true;
+    b.innerHTML = `${ICON.done}Undone`;
+  } else {
+    const sent = b.dataset.act === "send";
+    title.innerHTML = sent ? `<span>Sent to Mom</span><span class="card-ok">${ICON.check}</span>` : "<span>Not sent</span>";
+    c.querySelector(".card-btns").remove();
   }
 });
 
-/* ---------------- NAV SCROLL ---------------- */
-const nav = document.getElementById("nav");
+function toggle() {
+  const out = heroOutOfView();
+  const visible = isOpen() && (panel.classList.contains("is-floating") || !out);
+  if (visible) return setOpen(false);
+  if (isOpen()) {
+    // Open in the hero but scrolled away: snap shut, then drop from the menu bar.
+    panel.style.transition = "none";
+    setOpen(false);
+    void panel.offsetHeight;
+    panel.style.transition = "";
+  }
+  if (!current) play("lunch");
+  else setOpen(true, out);
+}
+
+notch.addEventListener("click", toggle);
+chips.forEach((b) => b.addEventListener("click", () => play(b.dataset.scene)));
+
+document.addEventListener("keydown", (e) => {
+  if (e.altKey && e.code === "Space") {
+    e.preventDefault();
+    toggle();
+  } else if (e.key === "Escape" && isOpen() && panel.classList.contains("is-floating")) {
+    setOpen(false);
+  }
+});
+
+// A floating panel closes when you click anywhere else, like the real one.
+document.addEventListener("click", (e) => {
+  // composedPath, not contains(): a card button can remove itself on click.
+  const path = e.composedPath();
+  const inside = path.includes(panel) || path.includes(notch) || e.target.closest?.("[data-scene]");
+  if (isOpen() && panel.classList.contains("is-floating") && !inside) {
+    setOpen(false);
+  }
+});
+
+// Closed from the menu bar further down? It is back in the hero when you return.
+// Closed in the hero itself stays closed: that was a choice.
 window.addEventListener(
   "scroll",
   () => {
-    nav.classList.toggle("is-scrolled", window.scrollY > 8);
+    if (closedWhileFloating && !isOpen() && !heroOutOfView()) {
+      closedWhileFloating = false;
+      setOpen(true);
+    }
   },
   { passive: true },
 );
 
-/* ---------------- RELEASE RAIL ---------------- */
-/* Older releases are one line each until you open them. The rail draws
-   itself as you scroll and each version lights its dot on arrival. */
-function initReleaseRail() {
-  const rail = document.getElementById("release-rail");
-  if (!rail) return;
-
-  const rows = Array.from(rail.querySelectorAll(".release-row"));
-
-  rows.forEach((row) => {
-    const head = row.querySelector(".release-head");
-    const body = row.querySelector(".release-body");
-    if (!head || !body) return;
-
-    head.addEventListener("click", () => {
-      const isOpen = row.classList.contains("is-open");
-      rows.forEach((r) => {
-        r.classList.remove("is-open");
-        r.querySelector(".release-body").style.maxHeight = "0";
-        r.querySelector(".release-head").setAttribute("aria-expanded", "false");
-      });
-      if (!isOpen) {
-        row.classList.add("is-open");
-        body.style.maxHeight = body.scrollHeight + "px";
-        head.setAttribute("aria-expanded", "true");
-      }
-      // The rail just changed height, so the scrubbed line has to remeasure
-      // or it ends up drawn against the old geometry.
-      if (hasGSAP) ScrollTrigger.refresh();
-    });
-  });
-
-  // max-height is a pixel measurement taken at one width. Rotate the phone
-  // with a release open and the text reflows taller than the number we
-  // stored, so the last lines get clipped by the row below.
-  window.addEventListener("resize", () => {
-    const openBody = rail.querySelector(".release-row.is-open .release-body");
-    if (openBody) openBody.style.maxHeight = openBody.scrollHeight + "px";
-  });
-
-  if (!animate) {
-    rows.forEach((row) => row.classList.add("is-lit"));
-    return;
-  }
-
-  const progress = document.querySelector(".release-progress");
-  if (progress) {
-    gsap.fromTo(
-      progress,
-      { scaleY: 0 },
-      {
-        scaleY: 1,
-        ease: "none",
-        scrollTrigger: {
-          trigger: rail,
-          start: "top 72%",
-          end: "bottom 65%",
-          scrub: 0.6,
-        },
-      },
-    );
-  }
-
-  rows.forEach((row) => {
-    ScrollTrigger.create({
-      trigger: row,
-      start: "top 80%",
-      onEnter: () => row.classList.add("is-lit"),
-    });
-  });
+if (!heroOutOfView()) {
+  if (reduceMotion) play("lunch");
+  else setTimeout(() => !current && play("lunch"), 700);
 }
 
-/* ---------------- SCROLL PROGRESS ---------------- */
-function initScrollProgress() {
-  const bar = document.createElement("div");
-  bar.className = "scroll-progress";
-  document.body.appendChild(bar);
+/* ---------------- Menu bar clock ---------------- */
 
-  const update = () => {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    const ratio = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
-    bar.style.transform = `scaleX(${ratio})`;
-  };
-
-  window.addEventListener("scroll", update, { passive: true });
-  window.addEventListener("resize", update);
-  update();
+const clock = $("#clock");
+function tick() {
+  const d = new Date();
+  const day = d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }).replace(",", "");
+  clock.textContent = `${day} ${d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`;
 }
+tick();
+setInterval(tick, 15000);
 
-/* ---------------- GSAP REVEALS ---------------- */
-/* Groups marked data-reveal-stagger come in as a set rather than each
-   element tripping its own trigger. Runs before initReveals, and flags what
-   it claims, because initReveals skips anything already marked. */
-function initStaggeredReveals() {
-  gsap.utils.toArray("[data-reveal-stagger]").forEach((group) => {
-    const items = gsap.utils.toArray(group.querySelectorAll(".reveal"));
-    if (!items.length) return;
-    items.forEach((el) => (el.dataset.revealed = "1"));
-    gsap.to(items, {
-      scrollTrigger: {
-        trigger: group,
-        start: "top 85%",
-        toggleActions: "play none none none",
-      },
-      opacity: 1,
-      y: 0,
-      duration: 0.7,
-      ease: "power3.out",
-      stagger: 0.07,
-    });
-  });
-}
+/* ---------------- Theme ----------------
+   The initial theme is applied by the inline script in <head>; this handles
+   the click and remembers it. */
 
-function initReveals() {
-  gsap.utils.toArray(".reveal").forEach((el) => {
-    if (el.dataset.revealed) return;
-    el.dataset.revealed = "1";
-    if (el.closest("#hero")) return; // the hero is raised by its own timeline
-    gsap.to(el, {
-      scrollTrigger: {
-        trigger: el,
-        start: "top 88%",
-        toggleActions: "play none none none",
-      },
-      opacity: 1,
-      y: 0,
-      duration: 0.8,
-      ease: "power3.out",
-    });
-  });
+const themeToggle = $("#theme-toggle");
+function syncTheme() {
+  const light = document.documentElement.dataset.theme === "light";
+  themeToggle.setAttribute("aria-label", light ? "Switch to dark theme" : "Switch to light theme");
+  $('meta[name="theme-color"]').setAttribute("content", light ? "#f6f6f8" : "#000000");
 }
+syncTheme();
+themeToggle.addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  document.documentElement.dataset.theme = next;
+  try {
+    localStorage.setItem("ghost-theme", next);
+  } catch (e) {}
+  syncTheme();
+});
 
-/* ---------------- HERO ENTRANCE ---------------- */
-/* These are fromTo, so they set opacity: 0 inline before they run. That
-   beats the CSS reduced-motion rescue, which is a stylesheet and cannot
-   undo an inline style, so the hero used to fade and slide for someone who
-   had asked for no motion at all. Guarded now, like everything else. */
-function initHero() {
-  gsap.fromTo(
-    ".hero-badge",
-    { opacity: 0, y: 20 },
-    { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", delay: 0.1 },
-  );
-  gsap.fromTo(
-    ".hero-title",
-    { opacity: 0, y: 30 },
-    { opacity: 1, y: 0, duration: 0.8, ease: "power3.out", delay: 0.2 },
-  );
-  gsap.fromTo(
-    ".hero-lede",
-    { opacity: 0, y: 20 },
-    { opacity: 1, y: 0, duration: 0.7, ease: "power3.out", delay: 0.4 },
-  );
-  gsap.fromTo(
-    "#hero .hero-actions",
-    { opacity: 0, y: 20 },
-    { opacity: 1, y: 0, duration: 0.6, ease: "power3.out", delay: 0.6 },
-  );
-  /* The product shot carries .reveal, and initReveals deliberately skips
-     anything inside #hero, so it has to be raised here or it never shows. */
-  gsap.fromTo(
-    ".device",
-    { opacity: 0, y: 40 },
-    { opacity: 1, y: 0, duration: 1, ease: "power3.out", delay: 0.75 },
-  );
-}
-
-/* .reveal rests at opacity 0 and is raised by a tween. With no GSAP there is
-   nothing to raise it, and the page would render as a blank column. */
-function showEverything() {
-  document.querySelectorAll(".reveal").forEach((el) => {
-    el.style.opacity = "1";
-    el.style.transform = "none";
-  });
-}
-
-/* ---------------- INIT ---------------- */
-if (animate) {
-  initStaggeredReveals();
-  initReveals();
-  initHero();
-} else {
-  showEverything();
-}
-initReleaseRail();
-initScrollProgress();
-document.getElementById("year").textContent = new Date().getFullYear();
+$("#year").textContent = new Date().getFullYear();
