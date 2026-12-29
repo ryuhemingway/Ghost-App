@@ -12,13 +12,13 @@ https://github.com/user-attachments/assets/ef881143-3b65-491d-b78b-1be007a04c9b
 
 <br/>
 
-[![Download Ghost v4.9.1](https://img.shields.io/badge/Download_Ghost-v4.9.1-3B82F6?style=for-the-badge&logo=github&logoColor=white)](https://github.com/ryuhemingway/Ghost-App/releases/latest)
+[![Download Ghost v4.10.1](https://img.shields.io/badge/Download_Ghost-v4.10.1-3B82F6?style=for-the-badge&logo=github&logoColor=white)](https://github.com/ryuhemingway/Ghost-App/releases/latest)
 
 <br/>
 
 <a href="https://integratedagentics.com/ghost"><img src="docs/readme/hero-notch-answer.jpg" alt="Ghost answering &quot;What does a snow leopard look like?&quot; in the notch, in the Noir theme, with the photograph inline in the answer" width="820" /></a>
 
-<samp>v4.9.1 · notarized · free for a day, then a one-time purchase · macOS 14+</samp>
+<samp>v4.10.1 · notarized · free for a day, then a one-time purchase · macOS 14+</samp>
 
 </div>
 
@@ -36,6 +36,7 @@ By default, everything is off: web access, file tools, automation, messaging, sc
 
 Your coding agents moved into the notch, and the subagents they hand work to now show their receipts.
 
+- **New in 4.10.1: agents that talk to each other, and faster local models.** An agent and its subagent now work as a conversation, in Claude and opencode chats alike. Local models take on long coding tasks with a context and effort you choose, answer web questions sooner, and your model lists keep themselves up to date. The top bar shows your timer next to the time your agent has been working.
 - **New in 4.9.1: an orange chat bar, and the context window you choose.** The buttons in the chat bar are now orange, so the things you can do with a question stand out, and the top bar is tidier. LM Studio loads your model at the context window you type in Settings, and the Agents tab shows when a chat has finished compacting.
 - **New in 4.9: Ghost reads your PDFs and documents, with any model.** Every model can now read PDFs, Word, PowerPoint, Pages, Numbers, Excel, RTF and EPUB files, scanned PDFs included. Claude, Gemini and GPT see a whole attached PDF, charts and all. Qwen 4 runs well in LM Studio, with a thinking level you choose and the context size it really has.
 - **New in 4.8: cleaner answers, faster sources and watches that tell you when things change.** Drafts stand out with their own copy button, sources appear at once as short links, monitors can watch a price or any value for changes, and you can set a monthly limit for API spending. Ghost also keeps your memory to your own words.
@@ -45,7 +46,7 @@ Your coding agents moved into the notch, and the subagents they hand work to now
 - **New in 4.1: ask your files, paste images to agents.** A RAG search only switch that answers from your indexed files and nothing else, pasted images in the Agents chat, a Terminal that looks like a terminal, a line from the Stoics under the pomodoro, and hints that show when you hover.
 - **The Agents tab.** Every Claude Code, Codex, opencode and DeepSeek Harness session on this Mac, from any terminal, in one list: what each is doing, its checklist and its last reply. When one needs permission or asks a question, the card comes to the notch, and the collapsed notch says when an agent is working. Monitors can watch a command, a page or a feed and hand an alert to Claude. Press **⌘4** in Ghost, and turn on watching at **Settings ▸ Agents**.
 - **Chat with Claude, Codex and opencode.** Start a chat with any of the three from the Agents tab. Each works in your working folder with its own tools and your own permission settings, on the model and effort you pick, including any model you have connected to opencode. Chats are kept between launches: minimize one while it keeps working, and delete it when you are done.
-- **Subagents that show their work.** A Claude chat can have a subagent on another model, such as Sonnet 5.5 or DeepSeek through opencode. Every task the lead hands it becomes a card with the lead's reason, how long it ran, its tokens and cost, and the files it changed with lines added and removed, counting only edits that actually landed. Subagents also reply as they work now, instead of arriving minutes late.
+- **Subagents that show their work.** A Claude or opencode chat can have a subagent on another model, such as Sonnet 5.5 or DeepSeek through opencode. Every task the lead hands it becomes a card with the lead's reason, how long it ran, its tokens and cost, and the files it changed with lines added and removed, counting only edits that actually landed. Subagents also reply as they work now, instead of arriving minutes late.
 - **Real terminals for `claude` and `opencode`.** Type either at the Terminal prompt and it runs in a live terminal inside the section. Before the agent runs a shell command, edits a file or fetches a page, the notch shows an Allow or Deny card, and when it stops to ask you something, its options arrive as buttons.
 - **Ghost on your phone.** Switch on the browser console and Ghost serves a page your phone can open on the same Wi-Fi. Scan the code in **Settings ▸ Privacy & Access** and you have Chat and the Terminal in your hand, with Allow and Deny buttons when something needs permission. It is off until you turn it on.
 - **Also since 3.2.0:** Catch up and Countdowns (both below), a screenshot of your screen you can ask about, events that land on the calendar you named, including a Google one, and a notch that grows out of the camera like a bubble.
@@ -226,7 +227,7 @@ Ghost is local-first by design. Here's the machinery:
 1. **Your personal data stays on your Mac.** Messages, Notes, Mail, and Contacts are on-device only. Ghost's own tools and memory refuse to send them to a cloud model — for answers, memory, or tools. The one exception is text _you_ select and act on: Summarize can't work unless the model may read it, so the bar names the source app and the provider before you press anything. Use a local model to keep it on the machine.
 2. **The selection itself is checked, not just where it came from.** Before an instant action runs on a cloud model, Ghost scans the selected text for a payment card number (validated against the checksum every real card satisfies), a US Social Security number, and a passport number, and folds anything it finds into that same notice. It checks those three and nothing else, so treat it as a backstop rather than a guarantee that everything private gets caught.
 3. **API keys live in the macOS Keychain.** Ghost will read one from `~/.ghost/.env` or the process environment if that is where you left it, but only to migrate it into the Keychain, chmod the file to `0600` and strip the value from it. It only reads a key when calling that provider.
-4. **Local providers can't launch agent mode.** Ollama and LM Studio stay inside Ghost's managed Direct API tool loop. No escape hatch.
+4. **Local providers can't launch agent mode from the chat bar.** Ollama and LM Studio stay inside Ghost's managed Direct API tool loop. A local model works as a coding agent only when you choose it yourself, for an opencode chat or a subagent in the Agents tab, or in opencode itself.
 5. **Web egress is guarded.** Localhost, private IPv4/IPv6, link-local, multicast, and reserved addresses are blocked. DNS resolution checks every address; redirects to private destinations are rejected.
 6. **Sensitive paths require explicit consent.** Before touching `.ssh`, `.gnupg`, `.aws`, `login.keychain`, `.kube/config`, or `.env`, Ghost prompts: Allow Once, Always This Session, or Deny.
 7. **Actions ask first, and can be undone.** High-risk and irreversible actions always confirm, and file changes are journaled and reversible.
@@ -280,7 +281,7 @@ macOS 14 or later, Apple Silicon. Ghost ships as an Apple Silicon build and does
 <summary><b>Can I use Ghost for coding?</b></summary>
 <br/>
 
-Yes — Ghost Code offers four agent modes: Plan (inspect and propose), Build (edit files and run commands), Explore (read and map a codebase), and Review (inspect diffs and catch bugs). Coding runs in Ghost's Terminal section, at full width, with the whole change shown the way an editor shows it: every added and removed line, coloured by language, with Undo and Reveal cards beside the code that made them. A live phase line says what the agent is doing while it does it, and you can drive the whole thing with your own Claude Code or Codex plan. The Agents tab goes further: chat with Claude Code, Codex or opencode directly, and give a Claude lead a subagent on another model.
+Yes — Ghost Code offers four agent modes: Plan (inspect and propose), Build (edit files and run commands), Explore (read and map a codebase), and Review (inspect diffs and catch bugs). Coding runs in Ghost's Terminal section, at full width, with the whole change shown the way an editor shows it: every added and removed line, coloured by language, with Undo and Reveal cards beside the code that made them. A live phase line says what the agent is doing while it does it, and you can drive the whole thing with your own Claude Code or Codex plan. The Agents tab goes further: chat with Claude Code, Codex or opencode directly, and give a Claude or opencode lead a subagent on another model.
 
 </details>
 
@@ -288,18 +289,18 @@ Yes — Ghost Code offers four agent modes: Plan (inspect and propose), Build (e
 
 ## Fixed: builds 2.0.1 – 2.0.5 stopped telling you about updates.
 
-<sub><samp>AFFECTS 2.0.1 – 2.0.5 · FIXED IN 2.0.6 · CURRENT RELEASE 4.9.1</samp></sub>
+<sub><samp>AFFECTS 2.0.1 – 2.0.5 · FIXED IN 2.0.6 · CURRENT RELEASE 4.10.1</samp></sub>
 
-**2.0.6 restored both surfaces: updates are presented again when one is found, and Settings carries a Check for Updates button beside the version number.** The current release, 4.9.1, includes that fix. Nothing about this was ever a risk to your Mac; Ghost simply went quiet about its own updates.
+**2.0.6 restored both surfaces: updates are presented again when one is found, and Settings carries a Check for Updates button beside the version number.** The current release, 4.10.1, includes that fix. Nothing about this was ever a risk to your Mac; Ghost simply went quiet about its own updates.
 
-If you are running Ghost 2.0.1 through 2.0.5, **your copy will not tell you that 4.9.1 exists, and it has no button to ask with.** The fix cannot reach you through the thing it fixes — you have to install it once by hand, and it works normally from then on.
+If you are running Ghost 2.0.1 through 2.0.5, **your copy will not tell you that 4.10.1 exists, and it has no button to ask with.** The fix cannot reach you through the thing it fixes — you have to install it once by hand, and it works normally from then on.
 
 What happened: the "Check for Updates" button and the "update available" notice both lived in an older window that was removed in July when it stopped being part of the app. The updater underneath kept working the whole time — it checks on schedule and it does find new versions — but it had been told that Ghost would display what it found, and after the removal Ghost had nowhere to display it. So an affected build checks, finds an update, and says nothing.
 
 What to do, if you are on 2.0.1 – 2.0.5:
 
-- **If you turned on automatic downloading and installing**, you are already fine — Sparkle installs new versions without needing anything from Ghost's interface, so 4.9.1 will arrive on its own.
-- **Otherwise you will never be prompted, including if you only enabled automatic _checking_.** Checking is what most people turned on, and a check is exactly what these builds swallow. Download 4.9.1 by hand from **[integratedagentics.com/ghost](https://integratedagentics.com/ghost)** or the [releases page](https://github.com/ryuhemingway/Ghost-App/releases/latest), both of which serve the newest release.
+- **If you turned on automatic downloading and installing**, you are already fine — Sparkle installs new versions without needing anything from Ghost's interface, so 4.10.1 will arrive on its own.
+- **Otherwise you will never be prompted, including if you only enabled automatic _checking_.** Checking is what most people turned on, and a check is exactly what these builds swallow. Download 4.10.1 by hand from **[integratedagentics.com/ghost](https://integratedagentics.com/ghost)** or the [releases page](https://github.com/ryuhemingway/Ghost-App/releases/latest), both of which serve the newest release.
 
 <br/>
 
